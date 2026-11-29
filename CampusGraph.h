@@ -84,4 +84,48 @@ public:
         }
         std::cout << "Reachable: " << count << " of " << buildings.size() << '\n';
     }
+    void shortestPath(const std::string& start, const std::string& end) const {
+        auto first = index(start), last = index(end);
+        if (first == buildings.size()) {
+            std::cout << '\n';
+            std::cout << "Unknown building: " << start << '\n';
+            return;
+        }
+        if (last == buildings.size()) {
+            std::cout << '\n';
+            std::cout << "Unknown building: " << end;
+            return;
+        }
+        const auto unseen = buildings.size();
+        std::vector<std::size_t> distance(buildings.size(), unseen);
+        std::vector<std::size_t> predecessor(buildings.size(), unseen);
+        std::queue<std::size_t> pending;
+        distance[first] = 0;
+        pending.push(first);
+        while (!pending.empty()) {
+            auto i = pending.front();
+            pending.pop();
+            for (auto j : buildings[i].neighbors) {
+                if (distance[j] != unseen) continue;
+                distance[j] = distance[i] + 1;
+                predecessor[j] = i;
+                pending.push(j);
+            }
+
+        }
+        if (distance[last] == unseen) {
+            std::cout << '\n';
+            std::cout << "No path from " << start << " to " << end << ".";
+            return;
+        }
+        std::vector<std::size_t> path;
+        for (auto i = last; i != unseen; i = predecessor[i]) path.push_back(i);
+        std::cout << '\n';
+        for (std::size_t k = path.size(); k-- > 0;) {
+            std::cout << buildings[path[k]].name;
+            if (k) std::cout << '\n';
+        }
+        std::cout << '\n' << '\n';
+        std::cout << start << " to " << end << " number of connections: " << distance[last];
+    }
 };
