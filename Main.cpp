@@ -7,14 +7,22 @@
 void showMenu() {
     std::cout << "1. View all facilities" << '\n';
     std::cout << "2. Search facility by ID" << '\n';
-    std::cout << "3. View campus graph" << '\n';
-    std::cout << "4. Display graph counts and degrees" << '\n';
-    std::cout << "5. Find reachable buildings (BFS)" << '\n';
-    std::cout << "6. Add department" << '\n';
-    std::cout << "7. Search department" << '\n';
-    std::cout << "8. Display department hierarchy" << '\n';
-    std::cout << "9. Run preorder traversal" << '\n';
-    std::cout << "10. Exit" << '\n' << '\n';
+	std::cout << "3. Search facility by name" << '\n';
+	std::cout << "4. Search facility by category" << '\n';
+    std::cout << "5. View campus graph" << '\n';
+    std::cout << "6. Display graph counts and degrees" << '\n';
+    std::cout << "7. Find reachable buildings (BFS)" << '\n';
+	std::cout << "8. Find shortest path (BFS)" << '\n';
+    std::cout << "9. Add department" << '\n';
+    std::cout << "10. Search department" << '\n';
+    std::cout << "11. Display department hierarchy" << '\n';
+    std::cout << "12. Preorder traversal" << '\n';
+	std::cout << "13. Postorder traversal" << '\n';
+	std::cout << "14. Level-order traversal" << '\n';
+	std::cout << "15. Department statistics" << '\n';
+	std::cout << "16. Facility category report" << '\n';
+	std::cout << "17. Graph connectivity report" << '\n';
+    std::cout << "18. Exit" << '\n' << '\n';
     std::cout << "Enter your choice: ";
 }
 
@@ -50,24 +58,26 @@ int main(int argc, char** argv) {
         std::istringstream input(line);
         int choice;
         char extra;
-        if (!(input >> choice) || (input >> extra) || choice < 0 || choice > 10) {
+        if (!(input >> choice) || (input >> extra) || choice < 0 || choice > 18) {
             std::cout << "Invalid menu choice.\n";
             continue;
         }
         switch (choice) {
         case 0:
-        case 10: std::cout << "Exiting program...\n"; return 0;
         case 1: facilities.display(); break;
         case 2:
             std::cout << "Facility ID?\n";
             if (std::getline(std::cin, line)) facilities.search(line);
             break;
-        case 3: graph.display(false); break;
-        case 4: graph.display(true); break;
-        case 5:
+        case 3: break; // search facility by name
+        case 4: break; // search facility by category
+        case 5: graph.display(false); break;
+        case 6: graph.display(true); break;
+        case 7:
             if (readName("Starting building?", name)) graph.reachable(name);
             break;
-        case 6: {
+        case 8: break; // find shortest path (BFS)
+        case 9: {
             if (!readName("New department?", name)) break;
             if (tree.contains(name)) { std::cout << "duplicate department\n"; break; }
             parent = "NONE";
@@ -76,11 +86,17 @@ int main(int argc, char** argv) {
             std::cout << (reason.empty() ? "Department added." : reason) << '\n';
             break;
         }
-        case 7:
+        case 10:
             if (readName("Department name?", name)) tree.search(name);
             break;
-        case 8: tree.preorder(true); break;
-        case 9: tree.preorder(false); break;
+		case 11: tree.preorder(true); break; 
+        case 12: tree.preorder(false); break;
+		case 13: break; // post-order traversal
+		case 14: break; // level-order traversal
+		case 15: break; // department statistics
+		case 16: break; // facility category report
+		case 17: break; // graph connectivity report
+        case 18: std::cout << "Exiting program...\n"; return 0;
         }
     }
 }
