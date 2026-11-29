@@ -5,6 +5,7 @@
 
 // Display the team's numbered Milestone 1 menu.
 void showMenu() {
+    std::cout << '\n';
     std::cout << "1. View all facilities" << '\n';
     std::cout << "2. Search facility by ID" << '\n';
 	std::cout << "3. Search facility by name" << '\n';
@@ -76,7 +77,15 @@ int main(int argc, char** argv) {
         case 7:
             if (readName("Starting building?", name)) graph.reachable(name);
             break;
-        case 8: break; // find shortest path (BFS)
+        case 8: 
+            if (readName("Starting building?", name)) {
+                std::cout << '\n';
+                if (readName("Ending building?", line)) {
+                    graph.shortestPath(name, line);
+					std::cout << '\n';
+                }
+            }
+            break;
         case 9: {
             if (!readName("New department?", name)) break;
             if (tree.contains(name)) { std::cout << "duplicate department\n"; break; }
