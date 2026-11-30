@@ -3,7 +3,7 @@
 #include "Facilities.h"
 #include <sstream>
 
-// Display the team's numbered Milestone 1 menu.
+// Display the team's numbered menu.
 void showMenu() {
     std::cout << '\n';
     std::cout << "1. View all facilities" << '\n';
@@ -104,7 +104,11 @@ int main(int argc, char** argv) {
 		case 14: break; // level-order traversal
 		case 15: break; // department statistics
 		case 16: break; // facility category report
-		case 17: break; // graph connectivity report
+        case 17: {
+            std::cout << '\n';
+            graph.graphReport(true);
+            break;
+        }
         case 18: std::cout << "Exiting program...\n"; return 0;
         }
     }
