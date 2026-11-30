@@ -86,5 +86,6 @@ LIVE DEMONSTRATION
 
 TESTING
 See test_results.txt for recorded results.
-Commit 9172bb8 compiled and passed the recorded functional and Valgrind
-checks on UNT CELL. See test_results.txt, tests 23–24.
+The final source layout at commit 566970e compiled and passed the CELL
+checks recorded in test 32. Earlier functional and clean Valgrind results
+at commit 9172bb8 are recorded in tests 23–24.

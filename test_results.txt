@@ -709,3 +709,33 @@ Every error returns to the menu.
 
 Actual: All search details, rejection messages, and statistics matched.
 Result: PASS
+
+32. Final source-layout verification on UNT CELL
+Machine: cell01-cse
+Version tested: 566970e
+Build command:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp -o campus
+
+Expected: Successful compilation without warnings or errors.
+Actual: Compilation completed without warnings or errors.
+Result: PASS
+
+Custom graph command:
+printf '8\nStart Hall\nEnd Hall\n17\n18\n' | ./campus testdata/route-tie
+
+Expected: Start Hall -> Beta Hall -> End Hall, 2 connections.
+4 buildings, 4 connections; all four buildings tied at degree 2
+in insertion order; isolated buildings None; 1 connected component.
+Actual: All expected results matched.
+Result: PASS
+
+Empty-data command:
+printf '15\n16\n17\n18\n' | ./campus testdata/empty
+
+Expected: All files load with 0 accepted and 0 rejected.
+No departments; statistics 0 nodes, 0 leaves, height N/A.
+No facilities; total 0. No buildings; 0 buildings, 0 connections,
+highest degree N/A, highest-degree buildings None,
+isolated buildings None, and 0 components.
+Actual: All expected results matched without missing-file errors or crashes.
+Result: PASS

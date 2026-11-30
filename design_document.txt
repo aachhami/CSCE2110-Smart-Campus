@@ -66,3 +66,6 @@ through their destructors; no manually owned raw heap allocations are used.
 Commit 9172bb8 compiled and passed recorded functional checks on UNT CELL.
 Valgrind reported 499 allocations, 499 frees, zero bytes remaining, and zero
 errors for the tested sequence. See test_results.txt for commands and results.
+
+The final include/ and src/ layout at commit 566970e also compiled and
+passed the custom-route and empty-data checks on CELL; see test 32.

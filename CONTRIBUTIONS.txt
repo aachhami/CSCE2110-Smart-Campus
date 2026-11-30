@@ -17,6 +17,26 @@ Reflections:
 
 Patrick Phengdara- I created the basic layout of the UI in the main.cpp file which would be updated as functions were implemented/created. I contributed with some of the stuff in GitHub like adding the required input files needed for the project, creating the contributions.txt file so we can write do our contributions, and making small corrections in the code files like fixing comment lines or formatting to make it look nicer. The main thing I did was helping to create and implement the basic required graph and BFS functions like displaying the total number of buildings and connections in the graph, displaying the degrees of every building, and displaying the reachability of buildings from a chosen building. I mainly was making sure the required functions worked before accounting for special cases like duplicate lines in the file, incorrectly formatted lines in the file, etc. I created the shortest path function that uses the BFS algorithm to find the shortest path between two buildings and lists each step taken along with the total amount of connections used in the path. I also updated the UI in the main.cpp file to display the new options required in the final project as well as updating the choice format to include the new options along with the previously made options. I also created/implemented the connectivity report function that displays the total number of buildings and connections, the highest degree and highest degree building, and the buildings that are isolated/have a degree of 0.
 
-Anup Achhami- I learned how the facility records and hash index work together while keeping records in file order. Implementing department traversals helped me understand how postorder uses a stack and level-order uses a queue. Testing connected components showed me why an isolated building counts as its own component. Resolving the Main.cpp merge conflict helped me combine my facilities features with my teammate's graph features. Testing empty structures and unknown names helped me check behavior beyond the normal examples.
+Anup Achhami- Anup Achhami- I implemented facility name and category searches, the category report, and the remaining department traversals and statistics. I reviewed Patrick's graph code and tested shortest paths, insertion-order ties, and connectivity reports. During that review, I found that the graph report lacked connected-component counting and explicit output when no buildings were isolated, and I added those features. Resolving the menu merge conflict taught me how to preserve both teammates' changes. Testing empty data and running Valgrind on CELL helped me check error handling and memory cleanup.
 
 Connor Sullivan- My main task was working with department data, implementing it into a tree and using the algorithms to traverse to the needed part of the data. Other than that I played a guidance and assistive role in piecing together code for some of the other stuff. Besides my part of the assignment I tried to be as collaborative as I could. 
+
+
+Code Review
+
+Reviewer: Anup Achhami
+Module: CampusGraph, including Patrick Phengdara's shortest-path and
+connectivity-report work.
+
+Reviewed BFS predecessor tracking, neighbor insertion order, and graph
+report requirements. Found that the initial connectivity report omitted
+the connected-component count and did not explicitly print None when
+there were no isolated buildings.
+
+Added component counting using BFS and explicit empty-state output.
+Verified shortest-path ties using testdata/route-tie, which selects
+Start Hall -> Beta Hall -> End Hall. Confirmed all four highest-degree
+ties, no isolated buildings, and one component. Also tested empty data.
+
+Evidence: test_results.txt tests 25, 26, and 32, including CELL verification
+of commit 566970e.
