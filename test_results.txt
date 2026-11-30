@@ -379,3 +379,76 @@ Department name?
 Department not found: Design
 Exiting program...
 Result: PASS
+
+
+Milestone 2 facilities tests — WSL
+Build command:
+g++ -std=c++17 -Wall -Wextra -Wpedantic Main.cpp -o campus
+Build result: PASS, no compiler warnings or errors.
+
+1. Name search with lowercase and trailing whitespace
+Data directory: data
+Input: option 3, "room 101 "
+Expected: F005 and F007 in file order; Matches: 2.
+Actual: F005 and F007 in file order; Matches: 2.
+Result: PASS
+
+2. Case-insensitive category search
+Data directory: data
+Input: option 4, "classroom"
+Expected: F005, F007, F009 in file order; Matches: 3.
+Actual: F005, F007, F009 in file order; Matches: 3.
+Result: PASS
+
+3. Category counts and percentages
+Data directory: data
+Input: option 16
+Expected: Library 2 (20.0%), Tutoring Center 1 (10.0%),
+Student Services Office 1 (10.0%), Computer Lab 2 (20.0%),
+Classroom 3 (30.0%), Recreation 1 (10.0%). Total: 10.
+Actual: All counts, percentages, and total matched.
+Result: PASS
+
+4. Name search with no match
+Data directory: data
+Input: option 3, "unknown room"
+Expected: No facilities found; Matches: 0.
+Actual: No facilities found with name: unknown room; Matches: 0.
+Result: PASS
+
+5. Category search with no match
+Data directory: data
+Input: option 4, "unknown category"
+Expected: No facilities found; Matches: 0.
+Actual: No facilities found in category: unknown category; Matches: 0.
+Result: PASS
+
+6. Blank category input
+Data directory: data
+Input: option 4, empty line
+Expected: Blank-input error and return to menu.
+Actual: Name cannot be blank. Menu displayed again.
+Result: PASS
+
+7. Category capitalization grouping
+Data directory: testdata/validation
+Input: option 16
+Expected: Lab and lab grouped as Lab, 2 facilities, 100.0%.
+Actual: Lab | 2 | 100.0%; Total facilities: 2.
+Result: PASS
+
+8. Category report with zero facilities
+Data directory: testdata/missing
+Input: option 16
+Expected: No facilities available; total zero; no crash.
+Actual: No facilities available. Total facilities: 0.
+Result: PASS
+
+9. Exit using option zero
+Data directory: data
+Input: option 0
+Expected: Exit message and return to shell.
+Actual: Exiting program... followed by the shell prompt.
+Result: PASS
+
+Milestone 2 CELL verification is pending.

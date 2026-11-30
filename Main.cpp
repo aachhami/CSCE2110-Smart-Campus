@@ -65,13 +65,26 @@ int main(int argc, char** argv) {
         }
         switch (choice) {
         case 0:
-        case 1: facilities.display(); break;
+    std::cout << "Exiting program...\n";
+    return 0;
+
+case 1:
+    facilities.display();
+    break;
         case 2:
             std::cout << "Facility ID?\n";
             if (std::getline(std::cin, line)) facilities.search(line);
             break;
-        case 3: break; // search facility by name
-        case 4: break; // search facility by category
+        case 3:
+    if (readName("Facility name?", name)) {
+        facilities.searchByName(name);
+    }
+    break;
+        case 4:
+    if (readName("Facility category?", name)) {
+        facilities.searchByCategory(name);
+    }
+    break;
         case 5: graph.display(false); break;
         case 6: graph.display(true); break;
         case 7:
@@ -103,12 +116,13 @@ int main(int argc, char** argv) {
 		case 13: break; // post-order traversal
 		case 14: break; // level-order traversal
 		case 15: break; // department statistics
-		case 16: break; // facility category report
-        case 17: {
+        case 16:
+            facilities.categoryReport();
+            break;
+        case 17:
             std::cout << '\n';
             graph.graphReport(true);
             break;
-        }
         case 18: std::cout << "Exiting program...\n"; return 0;
         }
     }
