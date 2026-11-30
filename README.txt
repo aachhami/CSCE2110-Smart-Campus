@@ -9,7 +9,7 @@ Reports summarize facility categories, graph connectivity, and departments.
 BUILD AND RUN
 Run these commands from the project root in Linux, WSL, or UNT CELL:
 
-    g++ -std=c++17 -Wall -Wextra -Wpedantic Main.cpp -o campus
+    g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp -o campus
     ./campus
 
 An optional argument selects the directory containing all four input files:
@@ -50,12 +50,12 @@ whitespace. Facility name and category searches require a complete match.
 Departments added through the menu exist only until the program exits.
 
 PROJECT LAYOUT
-Main.cpp             Startup, file loading, and menu coordination.
-Input.h              Text normalization, parsing, warnings, and load summaries.
-Facilities.h         Facility records, searches, and category report.
-HashTable.h          Custom facility ID hash index and collision diagnostic.
-CampusGraph.h        Undirected graph, BFS, shortest paths, and graph report.
-DepartmentTree.h     General tree, searches, traversals, and statistics.
+src/main.cpp         Startup, file loading, and menu coordination.
+include/Input.h           Text normalization, parsing, warnings, and load summaries.
+include/Facilities.h      Facility records, searches, and category report.
+include/HashTable.h       Custom facility ID hash index and collision diagnostic.
+include/CampusGraph.h     Undirected graph, BFS, shortest paths, and graph report.
+include/DepartmentTree.h  General tree, searches, traversals, and statistics.
 data/                Default input files.
 testdata/            Separate validation inputs.
 design_document.txt  Data structures, algorithms, and design choices.

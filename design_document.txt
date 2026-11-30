@@ -1,7 +1,7 @@
 Milestone 2 Design — Smart Campus Navigation
 
 Organization and loading
-Main.cpp coordinates loading and the menu. Input.h handles complete-line
+src/main.cpp coordinates loading and the menu. include/Input.h handles complete-line
 reading, trimming, field splitting, warnings, and summaries. Files load in
 order: buildings, connections, facilities, departments. Invalid records
 are rejected with filename, line number, and reason. Missing files are

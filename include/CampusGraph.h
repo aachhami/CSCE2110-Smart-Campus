@@ -87,7 +87,6 @@ public:
 
         // Use BFS predecessors to print a shortest route in neighbor insertion order.
     void shortestPath(const std::string& start, const std::string& end) const {
-    void shortestPath(const std::string& start, const std::string& end) const {
         auto first = index(start), last = index(end);
         if (first == buildings.size()) {
             std::cout << '\n';
