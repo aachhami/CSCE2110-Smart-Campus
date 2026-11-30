@@ -9,7 +9,7 @@ Contributions:
 
 Patrick Phengdara- Created the baseline UI in main.cpp, created the contributions.txt file in team repository, added the input files into team repository, helped create and implement the basic graph and BFS functions, added/implemented shortest path (BFS) function, updated UI to include the new options required in the final project, and added/implemented graph connectivity report function.
 
-Anup Achhami- Set up the team repository, integrated the Milestone 1 modules with the menu, and tested file validation, facility ID searches, graph traversal, and department operations in WSL. Compiled the project on UNT CELL, verified that BFS from Library reached 6 of 7 buildings, and recorded the result in test_results.txt.
+Anup Achhami- Set up the repository and integrated the Milestone 1 modules with the menu. Implemented Milestone 2 facility name and category searches, category counts and percentages, and option 0 exit handling. Merged teammate updates and resolved the Main.cpp conflict. Added department postorder and level-order traversals and department statistics. Extended the graph report with connected-component counting and empty-graph handling. Tested these features and edge cases in WSL, recorded results, and updated README.txt and design_document.txt. Previously compiled and verified Milestone 1 BFS on UNT CELL; Compiled and tested Milestone 2 commit 9172bb8 on UNT CELL and ran Valgrind, which reported zero memory errors and no leaks. Recorded the results in test_results.txt.
 
 Connor Sullivan- Assembled tree data for the departments, and created the traversal methods (preorder, postorder, level-order) to locate the requested information. 
 
@@ -17,6 +17,26 @@ Reflections:
 
 Patrick Phengdara- I created the basic layout of the UI in the main.cpp file which would be updated as functions were implemented/created. I contributed with some of the stuff in GitHub like adding the required input files needed for the project, creating the contributions.txt file so we can write do our contributions, and making small corrections in the code files like fixing comment lines or formatting to make it look nicer. The main thing I did was helping to create and implement the basic required graph and BFS functions like displaying the total number of buildings and connections in the graph, displaying the degrees of every building, and displaying the reachability of buildings from a chosen building. I mainly was making sure the required functions worked before accounting for special cases like duplicate lines in the file, incorrectly formatted lines in the file, etc. I created the shortest path function that uses the BFS algorithm to find the shortest path between two buildings and lists each step taken along with the total amount of connections used in the path. I also updated the UI in the main.cpp file to display the new options required in the final project as well as updating the choice format to include the new options along with the previously made options. I also created/implemented the connectivity report function that displays the total number of buildings and connections, the highest degree and highest degree building, and the buildings that are isolated/have a degree of 0.
 
-Anup Achhami- I connected the menu to the campus graph, facility search, and department tree. I learned why the graph stores each walkway in both directions when I tested `Library|Student Union` and saw that the program correctly rejected `Student Union|Library` as a duplicate. I also compiled the project on UNT CELL and checked the BFS output. Starting from Library reached 6 of the 7 buildings, which made sense because Observatory had no connections.
+Anup Achhami- Anup Achhami- I implemented facility name and category searches, the category report, and the remaining department traversals and statistics. I reviewed Patrick's graph code and tested shortest paths, insertion-order ties, and connectivity reports. During that review, I found that the graph report lacked connected-component counting and explicit output when no buildings were isolated, and I added those features. Resolving the menu merge conflict taught me how to preserve both teammates' changes. Testing empty data and running Valgrind on CELL helped me check error handling and memory cleanup.
 
 Connor Sullivan- My main task was working with department data, implementing it into a tree and using the algorithms to traverse to the needed part of the data. Other than that I played a guidance and assistive role in piecing together code for some of the other stuff. Besides my part of the assignment I tried to be as collaborative as I could. 
+
+
+Code Review
+
+Reviewer: Anup Achhami
+Module: CampusGraph, including Patrick Phengdara's shortest-path and
+connectivity-report work.
+
+Reviewed BFS predecessor tracking, neighbor insertion order, and graph
+report requirements. Found that the initial connectivity report omitted
+the connected-component count and did not explicitly print None when
+there were no isolated buildings.
+
+Added component counting using BFS and explicit empty-state output.
+Verified shortest-path ties using testdata/route-tie, which selects
+Start Hall -> Beta Hall -> End Hall. Confirmed all four highest-degree
+ties, no isolated buildings, and one component. Also tested empty data.
+
+Evidence: test_results.txt tests 25, 26, and 32, including CELL verification
+of commit 566970e.

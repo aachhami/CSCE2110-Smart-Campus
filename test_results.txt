@@ -451,4 +451,291 @@ Expected: Exit message and return to shell.
 Actual: Exiting program... followed by the shell prompt.
 Result: PASS
 
-Milestone 2 CELL verification is pending.
+Milestone 2 CELL build and selected functional tests passed at commit
+9172bb8. See tests 23–24 for functional and memory-check evidence.
+
+
+
+Milestone 2 department and graph tests — WSL
+Build: g++ -std=c++17 -Wall -Wextra -Wpedantic Main.cpp -o campus
+Actual: Build completed without reported warnings or errors.
+Result: PASS
+
+10. Postorder traversal
+Directory: data
+Input: option 13
+Expected: Computer Science, Electrical Engineering, College of Engineering,
+Mathematics, Physics, College of Science, University; one name per line.
+Actual: Exactly the expected order.
+Result: PASS
+
+11. Level-order traversal
+Directory: data
+Input: option 14
+Expected: University, College of Engineering, College of Science,
+Computer Science, Electrical Engineering, Mathematics, Physics.
+Actual: Exactly the expected order, one name per line.
+Result: PASS
+
+12. Department statistics
+Directory: data
+Input: option 15
+Expected: 7 departments, 4 leaves, height 2.
+Actual: 7 departments, 4 leaves, height 2.
+Result: PASS
+
+13. Empty department tree
+Directory: testdata/missing (deliberately absent)
+Input: options 13, 14, 15
+Expected: Both traversals report no departments; statistics 0, 0, N/A.
+Actual: Both printed "No departments."; statistics 0, 0, N/A.
+Result: PASS
+
+14. Root-only department tree
+Directory: testdata/missing
+Input: option 9, Test University; then options 13, 14, 15
+Expected: Root added without parent prompt; both traversals print
+Test University; statistics 1 department, 1 leaf, height 0.
+Actual: All expected results matched.
+Result: PASS
+
+15. Graph connectivity report
+Directory: data
+Input: option 17
+Expected: 7 buildings, 6 connections, highest degree 3 with Student Union,
+isolated building Observatory, 2 connected components.
+Actual: All expected values matched.
+Result: PASS
+
+16. Empty graph report
+Directory: testdata/missing
+Input: option 17
+Expected: 0 buildings, 0 connections, highest degree N/A,
+highest-degree buildings None, isolated buildings None, 0 components.
+Actual: All expected values matched; no crash.
+Result: PASS
+
+17. Shortest path
+Directory: data
+Input: option 8, Library, Engineering Building
+Expected: Library, Student Union, Science Building, Engineering Building;
+one building per line, 3 connections.
+Actual: Exactly the expected route and connection count.
+Result: PASS
+
+18. Shortest path to the same building
+Directory: data
+Input: option 8, Library, Library
+Expected: Library only; 0 connections.
+Actual: Library only; 0 connections.
+Result: PASS
+
+19. Unreachable destination
+Directory: data
+Input: option 8, Library, Observatory
+Expected: No path; return to menu.
+Actual: "No path from Library to Observatory."; returned to menu.
+Result: PASS
+
+20. Unknown starting building
+Directory: data
+Input: option 8, Unknown Hall, Library
+Expected: Unknown-building error; return to menu.
+Actual: "Unknown building: Unknown Hall"; returned to menu.
+Result: PASS
+
+21. Case, whitespace, and equal-length path selection
+Directory: data
+Input: option 8, " library ", "gYm"
+Expected: Library, Student Union, Gym; 2 connections.
+The route through Student Union wins by neighbor insertion order.
+Actual: Exactly the expected route and connection count.
+Result: PASS
+
+22. Unknown destination
+Directory: data
+Input: option 8, Library, Unknown Hall
+Expected: Unknown-building error; return to menu.
+Actual: "Unknown building: Unknown Hall"; returned to menu.
+Result: PASS
+
+
+23. Milestone 2 build and functional checks on UNT CELL
+Machine: cell01-cse
+Version tested: 9172bb8
+Build command:
+g++ -std=c++17 -Wall -Wextra -Wpedantic Main.cpp -o campus
+
+Expected: Successful compilation without warnings or errors.
+Actual: Compilation completed without warnings or errors.
+Result: PASS
+
+Directory: data
+Input sequence: 13, 14, 15, 16, 17, 18
+Expected: Correct postorder and level-order; department statistics 7/4/2;
+category counts 2/1/1/2/3/1 and percentages 20.0/10.0/10.0/20.0/30.0/10.0;
+10 facilities; graph 7 buildings, 6 connections, highest degree 3
+(Student Union), Observatory isolated, 2 components.
+Actual: All expected results matched the WSL results recorded above.
+Result: PASS
+
+Input sequence: 3, room 101, 4, classroom,
+8, Library, Engineering Building, 18
+Expected: Name matches F005 and F007; category matches F005, F007, F009;
+path Library -> Student Union -> Science Building -> Engineering Building,
+3 connections.
+Actual: All expected records, counts, and path matched.
+Result: PASS
+
+24. Memory check on UNT CELL
+Machine: cell01-cse
+Version tested: 9172bb8
+Tool: Valgrind 3.18.1
+Command:
+printf '2\nF004\n3\nroom 101\n4\nclassroom\n7\nLibrary\n8\nLibrary\nGym\n9\nDesign\nUniversity\n11\n12\n13\n14\n15\n16\n17\n18\n' | valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 ./campus
+
+Expected: No memory errors or leaked allocations after searches, BFS,
+department insertion, traversals, reports, and exit.
+Actual:
+in use at exit: 0 bytes in 0 blocks
+total heap usage: 499 allocs, 499 frees, 135,001 bytes allocated
+All heap blocks were freed -- no leaks are possible
+ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+Result: PASS
+
+
+25. Custom equal-length routes and highest-degree ties — WSL
+Directory: testdata/route-tie
+Command:
+printf '8\nStart Hall\nEnd Hall\n17\n18\n' | ./campus testdata/route-tie
+
+Expected: Path Start Hall -> Beta Hall -> End Hall, 2 connections.
+Beta Hall is chosen because its connection was inserted before Alpha Hall.
+Graph: 4 buildings, 4 connections, highest degree 2.
+All four buildings tied, listed in building insertion order:
+Start Hall, Alpha Hall, Beta Hall, End Hall.
+Isolated buildings: None. Connected components: 1.
+Empty facilities and departments files: 0 accepted, 0 rejected each.
+
+Actual: All expected results matched.
+Result: PASS
+
+26. Explicit empty-state messages — WSL
+Directory: testdata/missing
+Input: options 15, 17, 18
+Expected: "No departments." with total 0, leaves 0, height N/A.
+"No buildings." with 0 buildings, 0 connections, highest degree N/A,
+highest-degree buildings None, isolated buildings None, and 0 components.
+Actual: All expected messages and values matched; no crash.
+Result: PASS
+
+27. Final menu input recovery — WSL
+Directory: data
+Command:
+printf '\nabc\n-1\n19\n3xyz\n3\n\n4\n\n1\n0\n' | ./campus
+
+Expected: Five invalid-menu errors; two blank-name errors.
+Each error returns to the menu. Option 1 then displays all 10 facilities
+in file order, and option 0 exits cleanly.
+Actual: All expected errors, recovery behavior, records, and total matched.
+Program exited normally without crashing or looping indefinitely.
+Result: PASS
+
+28. Four empty input files — WSL
+Directory: testdata/empty
+Command:
+printf '1\n11\n13\n14\n15\n16\n17\n18\n' | ./campus testdata/empty
+
+Expected: All four files report 0 accepted and 0 rejected, without
+missing-file errors. Facility displays show none and total zero.
+Hierarchy and traversals report no departments. Department statistics:
+0 departments, 0 leaves, height N/A. Graph report: no buildings,
+0 buildings, 0 connections, highest degree N/A, no highest-degree or
+isolated buildings, and 0 components. Program exits normally.
+
+Actual: All expected messages and values matched; no crash.
+Result: PASS
+
+29. CRLF, normalization, validation, and collision regression — WSL
+Directory: testdata/validation
+CRLF check: sed -n '1,8l' testdata/validation/facilities.txt
+Actual: All eight lines ended with \r$.
+
+Run command:
+printf '1\n2\nf001\n3\nroom #5\n16\n18\n' | ./campus testdata/validation
+
+Expected: Accepted/rejected totals:
+buildings 4/2, connections 2/4, facilities 2/6, departments 2/4.
+Rejections identify filename, line number, and reason.
+Hash diagnostic: capacity 17, entries 2, collisions 1.
+Facilities display F001 then F014, preserving Room #5 and canonical
+building names. Duplicate f001 retains the original F001 record.
+Lowercase ID search finds F001. Name search returns both records.
+Category report groups Lab/lab as Lab, count 2, percentage 100.0%.
+
+Actual: All expected results matched. The rejected duplicate did not
+add an entry or increase the collision count beyond 1.
+Result: PASS
+
+30. BFS regression with Final menu — WSL
+Directory: data
+Command:
+printf '7\nObservatory\n7\nUnknown Hall\n7\nLibrary\n18\n' | ./campus
+
+Expected:
+Observatory: distance 0; reachable 1 of 7.
+Unknown Hall: unknown-building error and return to menu.
+Library BFS order and distances:
+Library (0), Student Union (1), Business Building (1),
+Science Building (2), Gym (2), Engineering Building (3).
+Reachable: 6 of 7.
+
+Actual: All orders, distances, counts, and error recovery matched.
+Result: PASS
+
+31. Department searches and rejected additions — WSL
+Directory: data
+Command:
+printf '10\nUniversity\n10\nComputer Science\n10\nMissing Department\n9\nDesign\nUnknown Parent\n10\nDesign\n9\nuniversity\n15\n18\n' | ./campus
+
+Expected:
+University: parent None, 2 children, depth 0.
+Computer Science: parent College of Engineering, 0 children, depth 2.
+Missing Department: not found.
+Adding Design under Unknown Parent: rejected; Design remains absent.
+Adding university: case-insensitive duplicate rejected without parent prompt.
+Final statistics remain 7 departments, 4 leaves, height 2.
+Every error returns to the menu.
+
+Actual: All search details, rejection messages, and statistics matched.
+Result: PASS
+
+32. Final source-layout verification on UNT CELL
+Machine: cell01-cse
+Version tested: 566970e
+Build command:
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp -o campus
+
+Expected: Successful compilation without warnings or errors.
+Actual: Compilation completed without warnings or errors.
+Result: PASS
+
+Custom graph command:
+printf '8\nStart Hall\nEnd Hall\n17\n18\n' | ./campus testdata/route-tie
+
+Expected: Start Hall -> Beta Hall -> End Hall, 2 connections.
+4 buildings, 4 connections; all four buildings tied at degree 2
+in insertion order; isolated buildings None; 1 connected component.
+Actual: All expected results matched.
+Result: PASS
+
+Empty-data command:
+printf '15\n16\n17\n18\n' | ./campus testdata/empty
+
+Expected: All files load with 0 accepted and 0 rejected.
+No departments; statistics 0 nodes, 0 leaves, height N/A.
+No facilities; total 0. No buildings; 0 buildings, 0 connections,
+highest degree N/A, highest-degree buildings None,
+isolated buildings None, and 0 components.
+Actual: All expected results matched without missing-file errors or crashes.
+Result: PASS

@@ -113,9 +113,15 @@ case 1:
             break;
 		case 11: tree.preorder(true); break; 
         case 12: tree.preorder(false); break;
-		case 13: break; // post-order traversal
-		case 14: break; // level-order traversal
-		case 15: break; // department statistics
+		        case 13:
+            tree.postorder();
+            break;
+        case 14:
+            tree.levelorder();
+            break;
+        case 15:
+            tree.statistics();
+            break;
         case 16:
             facilities.categoryReport();
             break;

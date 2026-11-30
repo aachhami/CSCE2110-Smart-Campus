@@ -1,32 +1,71 @@
-Milestone 1 design
+Milestone 2 Design — Smart Campus Navigation
 
-HashTable begins with 17 buckets. For each ASCII byte c in a trimmed,
-uppercase ID, update h = (31 * h + c) modulo 17, starting with h = 0.
-Each bucket is a dynamically growing vector of ID and record-index pairs.
-Separate chaining keeps insertions possible when every bucket is occupied.
-Capacity is a bucket count. The chains grow subject to available memory.
-Only a successful insertion into a previously nonempty bucket counts as one
-collision. Lookup and rejected duplicates add zero. IDs F001 and F014 both
-hash to bucket 11. In testdata/validation the next f001 is rejected, so the
-final diagnostic reports two entries and one collision. With chain length k,
-lookup examines at most k entries in the selected bucket.
+Organization and loading
+src/main.cpp coordinates loading and the menu. include/Input.h handles complete-line
+reading, trimming, field splitting, warnings, and summaries. Files load in
+order: buildings, connections, facilities, departments. Invalid records
+are rejected with filename, line number, and reason. Missing files are
+treated as empty. All operations reuse the loaded structures.
 
-Facilities stores accepted records in a separate vector in file order. Its
-hash index stores numeric positions that stay valid when that vector grows.
-IDs must be F and exactly three digits. Building references use the spelling
-of the accepted building. Categories keep their first accepted spelling.
+Facilities and custom hash table
+Facilities stores accepted records in a vector in file order. HashTable
+maps facility IDs to record indices. IDs are trimmed and uppercased before
+validation and hashing; valid IDs are F followed by exactly three digits.
+Starting at h = 0, each character c updates h = (31 * h + c) % 17.
 
-CampusGraph stores one adjacency list per building. This takes O(V + E)
-space and preserves both file orders without sorting. A connection appends
-one entry at each endpoint and increments the edge count once. BFS records
-distance before enqueueing each vertex and traverses its neighbors in order.
-After resolving the starting name, BFS takes O(V + E) worst-case time.
+The 17 buckets use separate chaining with dynamically growing vectors.
+Chaining was chosen because collisions do not require probing, and entries
+can still be inserted when every bucket is occupied. Capacity means bucket
+count, not maximum records; storage grows subject to available memory.
+A successful insertion into a nonempty bucket counts as one collision.
+Rejected duplicates and lookups do not change that count. Duplicate IDs
+retain the first record. F001 and F014 collide in bucket 11.
 
-DepartmentTree stores nodes by index. Each node owns its name, parent index,
-depth and insertion-ordered child indices. The first valid root has depth 0.
-An explicit stack performs preorder without relying on recursive call depth.
-Children enter that stack in reverse order so earlier siblings appear first.
+ID search examines only the selected bucket, taking O(k) for chain length k.
+Name and category searches scan accepted records for complete matches,
+ignoring case and outer whitespace, and print matches in file order.
+Categories retain their first accepted spelling. The category report counts
+each category and calculates 100.0 * count / total, with one decimal place.
+Empty data reports zero facilities without division.
 
-Input reads complete lines and rejects records before modules use their fields.
-Main.cpp loads dependencies in order and passes the same graph to facilities,
-graph displays and BFS. The menu parses a complete line for each choice.
+Graph and BFS
+CampusGraph uses dynamic adjacency lists: O(V + E) storage, suitable for a
+sparse graph and preserving building and neighbor insertion order.
+Each undirected connection updates both endpoints but is counted once.
+Duplicate and reversed edges, self-connections, and unknown endpoints
+are rejected.
+
+BFS uses a queue and marks vertices when enqueued. Reachability reports
+visit order and distances. Shortest-path BFS records predecessors and
+reconstructs the route backward, then prints it from start to destination.
+Neighbor insertion order breaks ties. Unknown endpoints and unreachable
+destinations produce errors; identical endpoints give zero connections.
+BFS takes O(V + E) time and O(V) auxiliary space.
+
+The connectivity report calculates totals, all highest-degree ties, and
+isolated buildings. BFS from each still-unvisited vertex counts components.
+An isolated building is one component; an empty graph has zero components.
+
+Department tree
+DepartmentTree stores indexed nodes with name, parent, depth, and an ordered
+vector of children, allowing any number of children. The root has depth zero.
+Later additions require an existing parent; duplicate names are rejected.
+Interactive additions remain in memory only.
+
+Preorder uses a stack with children pushed in reverse insertion order.
+Hierarchy output indents four spaces per depth. Postorder uses stack frames
+to print each parent after its children. Level-order uses a queue.
+Statistics count nodes and childless leaves; height is maximum edge depth.
+Empty statistics are 0 nodes, 0 leaves, height N/A; root-only values are 1,1,0.
+Traversals take O(D) time excluding formatting, with at most O(D) auxiliary
+storage. Name lookup scans nodes.
+
+Memory and verification
+Vectors, strings, and queues own their storage and release it automatically
+through their destructors; no manually owned raw heap allocations are used.
+Commit 9172bb8 compiled and passed recorded functional checks on UNT CELL.
+Valgrind reported 499 allocations, 499 frees, zero bytes remaining, and zero
+errors for the tested sequence. See test_results.txt for commands and results.
+
+The final include/ and src/ layout at commit 566970e also compiled and
+passed the custom-route and empty-data checks on CELL; see test 32.

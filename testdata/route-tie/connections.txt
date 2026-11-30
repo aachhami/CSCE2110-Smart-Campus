@@ -1,0 +1,4 @@
+Start Hall|Beta Hall
+Start Hall|Alpha Hall
+Beta Hall|End Hall
+Alpha Hall|End Hall

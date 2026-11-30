@@ -1,6 +1,7 @@
 // General department tree with ordered children. Author: Anup, Connor.
 #pragma once
 #include "Input.h"
+#include <queue>
 
 class DepartmentTree {
     struct Node {
@@ -56,6 +57,79 @@ public:
             if (indent) std::cout << std::string(4 * n.depth, ' ');
             std::cout << n.name << '\n';
             stack.insert(stack.end(), n.children.rbegin(), n.children.rend());
+        }
+    }
+        // Visit children in insertion order before printing their parent.
+    void postorder() const {
+        if (empty()) {
+            std::cout << "No departments.\n";
+            return;
+        }
+
+        struct Frame {
+            std::size_t node;
+            std::size_t nextChild;
+        };
+
+        std::vector<Frame> stack{{0, 0}};
+        while (!stack.empty()) {
+            const auto index = stack.back().node;
+            const auto next = stack.back().nextChild;
+
+            if (next < nodes[index].children.size()) {
+                ++stack.back().nextChild;
+                stack.push_back({nodes[index].children[next], 0});
+            } else {
+                std::cout << nodes[index].name << '\n';
+                stack.pop_back();
+            }
+        }
+    }
+
+    // Use a queue to visit departments one level at a time.
+    void levelorder() const {
+        if (empty()) {
+            std::cout << "No departments.\n";
+            return;
+        }
+
+        std::queue<std::size_t> pending;
+        pending.push(0);
+
+        while (!pending.empty()) {
+            const auto index = pending.front();
+            pending.pop();
+
+            std::cout << nodes[index].name << '\n';
+            for (const auto child : nodes[index].children) {
+                pending.push(child);
+            }
+        }
+    }
+
+    // Count departments and leaves; height is the maximum edge depth.
+    void statistics() const {
+                if (empty()) {
+            std::cout << "No departments.\n";
+        }
+        std::size_t leaves = 0;
+        std::size_t height = 0;
+
+        for (const auto& node : nodes) {
+            if (node.children.empty()) {
+                ++leaves;
+            }
+            if (node.depth > height) {
+                height = node.depth;
+            }
+        }
+
+        std::cout << "Total departments: " << nodes.size() << '\n';
+        std::cout << "Leaf departments: " << leaves << '\n';
+        if (empty()) {
+            std::cout << "Height: N/A\n";
+        } else {
+            std::cout << "Height: " << height << '\n';
         }
     }
 };
