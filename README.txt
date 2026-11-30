@@ -63,6 +63,9 @@ test_results.txt     Test inputs, expected results, actual results, and status.
 CONTRIBUTIONS.txt    Member contributions and reflections.
 
 DESIGN OVERVIEW
+Hash formula: Start with h = 0. For each character c in the trimmed,
+uppercase facility ID, compute h = (31 * h + c) % 17.
+The table uses 17 buckets with separate chaining.
 Facility IDs use a custom string hash with separate chaining. Accepted
 records remain in file order. The graph uses dynamic adjacency lists and
 BFS with a queue. The department tree supports any number of children and
@@ -83,4 +86,5 @@ LIVE DEMONSTRATION
 
 TESTING
 See test_results.txt for recorded results.
-Milestone 2 verification on UNT CELL is pending.
+Commit 9172bb8 compiled and passed the recorded functional and Valgrind
+checks on UNT CELL. See test_results.txt, tests 23–24.

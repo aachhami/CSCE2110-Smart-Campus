@@ -84,6 +84,9 @@ public:
         }
         std::cout << "Reachable: " << count << " of " << buildings.size() << '\n';
     }
+
+        // Use BFS predecessors to print a shortest route in neighbor insertion order.
+    void shortestPath(const std::string& start, const std::string& end) const {
     void shortestPath(const std::string& start, const std::string& end) const {
         auto first = index(start), last = index(end);
         if (first == buildings.size()) {
@@ -130,6 +133,9 @@ public:
     }
        // Report totals, degree ties, isolated buildings, and BFS components.
     void graphReport(bool degrees) const {
+                if (buildings.empty()) {
+            std::cout << "No buildings.\n";
+        }
         std::cout << "Buildings: " << buildings.size()
                   << "\nConnections: " << edges << '\n';
 

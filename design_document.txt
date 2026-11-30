@@ -1,137 +1,68 @@
-Milestone 2 Design
-Smart Campus Navigation and Facility Analytics System
+Milestone 2 Design — Smart Campus Navigation
 
-1. PROGRAM ORGANIZATION
-Main.cpp coordinates startup and menu operations. Input.h provides shared
-parsing and normalization. Facilities, HashTable, CampusGraph, and
-DepartmentTree implement separate modules in header files.
+Organization and loading
+Main.cpp coordinates loading and the menu. Input.h handles complete-line
+reading, trimming, field splitting, warnings, and summaries. Files load in
+order: buildings, connections, facilities, departments. Invalid records
+are rejected with filename, line number, and reason. Missing files are
+treated as empty. All operations reuse the loaded structures.
 
-Files load in dependency order: buildings, connections, facilities,
-departments. All menu operations reuse the loaded structures. Interactive
-department additions stay in memory and do not modify input files.
+Facilities and custom hash table
+Facilities stores accepted records in a vector in file order. HashTable
+maps facility IDs to record indices. IDs are trimmed and uppercased before
+validation and hashing; valid IDs are F followed by exactly three digits.
+Starting at h = 0, each character c updates h = (31 * h + c) % 17.
 
-2. CUSTOM HASH TABLE
-Facility IDs are trimmed and converted to uppercase before hashing.
-A valid ID consists of F followed by exactly three ASCII digits.
+The 17 buckets use separate chaining with dynamically growing vectors.
+Chaining was chosen because collisions do not require probing, and entries
+can still be inserted when every bucket is occupied. Capacity means bucket
+count, not maximum records; storage grows subject to available memory.
+A successful insertion into a nonempty bucket counts as one collision.
+Rejected duplicates and lookups do not change that count. Duplicate IDs
+retain the first record. F001 and F014 collide in bucket 11.
 
-The table has 17 buckets. Starting with h = 0, each character c updates:
-    h = (31 * h + c) modulo 17
+ID search examines only the selected bucket, taking O(k) for chain length k.
+Name and category searches scan accepted records for complete matches,
+ignoring case and outer whitespace, and print matches in file order.
+Categories retain their first accepted spelling. The category report counts
+each category and calculates 100.0 * count / total, with one decimal place.
+Empty data reports zero facilities without division.
 
-Separate chaining stores a dynamically growing vector of ID and record-index
-pairs in each bucket. This strategy handles collisions without probing or
-a full-table failure when all buckets are occupied. Bucket capacity is 17;
-the number of entries is not limited to 17. Storage grows subject to memory.
+Graph and BFS
+CampusGraph uses dynamic adjacency lists: O(V + E) storage, suitable for a
+sparse graph and preserving building and neighbor insertion order.
+Each undirected connection updates both endpoints but is counted once.
+Duplicate and reversed edges, self-connections, and unknown endpoints
+are rejected.
 
-A collision is counted once when a successful insertion enters a bucket
-that already contains an entry. Rejected duplicates and lookups do not
-increase the count. Case-insensitive duplicates retain the first record.
+BFS uses a queue and marks vertices when enqueued. Reachability reports
+visit order and distances. Shortest-path BFS records predecessors and
+reconstructs the route backward, then prints it from start to destination.
+Neighbor insertion order breaks ties. Unknown endpoints and unreachable
+destinations produce errors; identical endpoints give zero connections.
+BFS takes O(V + E) time and O(V) auxiliary space.
 
-F001 and F014 both hash to bucket 11. The validation data accepts these IDs
-and rejects a duplicate f001, producing two entries and one collision.
+The connectivity report calculates totals, all highest-degree ties, and
+isolated buildings. BFS from each still-unvisited vertex counts components.
+An isolated building is one component; an empty graph has zero components.
 
-ID lookup searches only the selected bucket. With k entries in that bucket,
-lookup takes O(k) time. No standard map or standard hash function is used.
+Department tree
+DepartmentTree stores indexed nodes with name, parent, depth, and an ordered
+vector of children, allowing any number of children. The root has depth zero.
+Later additions require an existing parent; duplicate names are rejected.
+Interactive additions remain in memory only.
 
-3. FACILITIES
-Accepted facility records are stored in a vector in file order. The hash
-table stores numeric record indices, which remain valid when the vector
-reallocates. Building names use their accepted graph spelling. Categories
-use the first accepted spelling for each case-insensitive category.
+Preorder uses a stack with children pushed in reverse insertion order.
+Hierarchy output indents four spaces per depth. Postorder uses stack frames
+to print each parent after its children. Level-order uses a queue.
+Statistics count nodes and childless leaves; height is maximum edge depth.
+Empty statistics are 0 nodes, 0 leaves, height N/A; root-only values are 1,1,0.
+Traversals take O(D) time excluding formatting, with at most O(D) auxiliary
+storage. Name lookup scans nodes.
 
-Name and category searches compare complete normalized strings, scan the
-records in file order, and print all matches with a count. Internal spaces
-remain significant. Each search takes O(F) time for F facilities, apart
-from string-processing costs.
-
-The category report counts records for each accepted category and prints:
-    percentage = 100.0 * category count / total facilities
-Percentages use one decimal place. Empty data reports zero facilities and
-avoids division by zero. With C categories, reporting takes O(C * F) time,
-apart from string-processing costs.
-
-4. CAMPUS GRAPH
-The graph uses a dynamic adjacency list: each building stores its name and
-a vector of neighbor indices. This representation uses O(V + E) space and
-fits a sparse campus graph while preserving insertion order.
-
-Each undirected connection adds an adjacency entry at both endpoints.
-The edge count increases once. Self-connections, unknown endpoints, and
-duplicate connections, including reversed duplicates, are rejected.
-
-Building lookup ignores case and outer whitespace and scans the building
-vector. Buildings and neighbors are never sorted.
-
-5. BFS REACHABILITY AND SHORTEST PATH
-BFS uses a queue and marks vertices when they are enqueued. This prevents
-repeated enqueueing and gives shortest distances in an unweighted graph.
-
-Reachability prints visit order and distances, including the start at
-distance zero. The reachable count includes the start.
-
-Shortest-path BFS also records each vertex's predecessor when discovered.
-Following predecessor indices backward from the destination reconstructs
-the route; printing in reverse produces the start-to-destination path.
-Equal-length routes are resolved by neighbor insertion order.
-
-Unknown endpoints produce errors. An unreachable destination reports no
-path. A start equal to the destination produces one building and zero
-connections. BFS takes O(V + E) time and O(V) auxiliary space.
-
-6. GRAPH CONNECTIVITY REPORT
-The report prints building and edge totals, every building tied for the
-highest degree, isolated buildings, and the number of connected components.
-Building names are reported in insertion order.
-
-A shared visited vector is used across successive BFS runs. Each unvisited
-starting vertex begins a new component. An isolated building counts as one
-component. An empty graph has zero components.
-
-An empty graph reports highest degree N/A and no highest-degree buildings.
-The isolated-building list prints None when empty.
-The complete report takes O(V + E) time and O(V) auxiliary space.
-
-7. DEPARTMENT TREE
-The general tree stores nodes by index. Each node has a name, parent index,
-depth, and an insertion-ordered vector of child indices. There is no fixed
-limit on the number of children.
-
-The first accepted node is the root at depth zero and requires parent NONE.
-Later additions require an existing parent. Duplicate names are rejected
-case-insensitively. Interactive creation of the first root skips the parent
-prompt. Search reports the name, parent, direct child count, and depth.
-
-Preorder uses an explicit stack. Children are pushed in reverse order so
-the earliest child is visited first. The hierarchy display uses preorder
-with four spaces of indentation per depth level.
-
-Postorder uses stack frames holding a node index and its next child index.
-Each node is printed after all its children, preserving sibling order.
-
-Level-order uses a queue to visit nodes one level at a time, enqueueing
-children in insertion order.
-
-Statistics count all nodes and leaves. A leaf has no children. Height is
-the maximum depth measured in edges. An empty tree reports 0 nodes,
-0 leaves, and height N/A; a root-only tree reports 1 node, 1 leaf, height 0.
-
-Traversals and statistics take O(D) time for D departments, excluding output
-formatting. Traversal auxiliary storage is at most O(D). Name lookup scans
-the nodes.
-
-8. INPUT AND VALIDATION
-Input.h reads complete lines, trims surrounding whitespace, handles Windows
-line endings, and skips blank lines and full-line comments. It checks field
-counts and empty required fields before calling module validation.
-
-Rejected records identify the filename, physical line number, and reason.
-Each file produces accepted and rejected totals. Missing files are reported
-without terminating the program.
-
-The menu parses a complete line and rejects malformed or out-of-range
-choices. Names are read with getline so spaces are supported. Blank names
-are rejected. Options 18 and 0 exit; end-of-input also ends the menu loop.
-
-9. TEST EVIDENCE
-test_results.txt records inputs, expected outcomes, actual outcomes, and
-results. Separate test directories preserve the default data.
-Milestone 2 verification on UNT CELL is pending.
+Memory and verification
+Vectors, strings, and queues own their storage and release it automatically
+through their destructors; no manually owned raw heap allocations are used.
+Commit 9172bb8 compiled and passed recorded functional checks on UNT CELL.
+Valgrind reported 499 allocations, 499 frees, zero bytes remaining, and zero
+errors for the tested sequence. See test_results.txt for commands and results.

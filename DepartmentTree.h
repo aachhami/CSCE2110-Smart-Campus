@@ -109,6 +109,9 @@ public:
 
     // Count departments and leaves; height is the maximum edge depth.
     void statistics() const {
+                if (empty()) {
+            std::cout << "No departments.\n";
+        }
         std::size_t leaves = 0;
         std::size_t height = 0;
 
