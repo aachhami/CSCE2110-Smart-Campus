@@ -452,3 +452,111 @@ Actual: Exiting program... followed by the shell prompt.
 Result: PASS
 
 Milestone 2 CELL verification is pending.
+
+
+cat >> test_results.txt <<'EOF'
+
+
+Milestone 2 department and graph tests — WSL
+Build: g++ -std=c++17 -Wall -Wextra -Wpedantic Main.cpp -o campus
+Actual: Build completed without reported warnings or errors.
+Result: PASS
+
+10. Postorder traversal
+Directory: data
+Input: option 13
+Expected: Computer Science, Electrical Engineering, College of Engineering,
+Mathematics, Physics, College of Science, University; one name per line.
+Actual: Exactly the expected order.
+Result: PASS
+
+11. Level-order traversal
+Directory: data
+Input: option 14
+Expected: University, College of Engineering, College of Science,
+Computer Science, Electrical Engineering, Mathematics, Physics.
+Actual: Exactly the expected order, one name per line.
+Result: PASS
+
+12. Department statistics
+Directory: data
+Input: option 15
+Expected: 7 departments, 4 leaves, height 2.
+Actual: 7 departments, 4 leaves, height 2.
+Result: PASS
+
+13. Empty department tree
+Directory: testdata/missing (deliberately absent)
+Input: options 13, 14, 15
+Expected: Both traversals report no departments; statistics 0, 0, N/A.
+Actual: Both printed "No departments."; statistics 0, 0, N/A.
+Result: PASS
+
+14. Root-only department tree
+Directory: testdata/missing
+Input: option 9, Test University; then options 13, 14, 15
+Expected: Root added without parent prompt; both traversals print
+Test University; statistics 1 department, 1 leaf, height 0.
+Actual: All expected results matched.
+Result: PASS
+
+15. Graph connectivity report
+Directory: data
+Input: option 17
+Expected: 7 buildings, 6 connections, highest degree 3 with Student Union,
+isolated building Observatory, 2 connected components.
+Actual: All expected values matched.
+Result: PASS
+
+16. Empty graph report
+Directory: testdata/missing
+Input: option 17
+Expected: 0 buildings, 0 connections, highest degree N/A,
+highest-degree buildings None, isolated buildings None, 0 components.
+Actual: All expected values matched; no crash.
+Result: PASS
+
+17. Shortest path
+Directory: data
+Input: option 8, Library, Engineering Building
+Expected: Library, Student Union, Science Building, Engineering Building;
+one building per line, 3 connections.
+Actual: Exactly the expected route and connection count.
+Result: PASS
+
+18. Shortest path to the same building
+Directory: data
+Input: option 8, Library, Library
+Expected: Library only; 0 connections.
+Actual: Library only; 0 connections.
+Result: PASS
+
+19. Unreachable destination
+Directory: data
+Input: option 8, Library, Observatory
+Expected: No path; return to menu.
+Actual: "No path from Library to Observatory."; returned to menu.
+Result: PASS
+
+20. Unknown starting building
+Directory: data
+Input: option 8, Unknown Hall, Library
+Expected: Unknown-building error; return to menu.
+Actual: "Unknown building: Unknown Hall"; returned to menu.
+Result: PASS
+
+21. Case, whitespace, and equal-length path selection
+Directory: data
+Input: option 8, " library ", "gYm"
+Expected: Library, Student Union, Gym; 2 connections.
+The route through Student Union wins by neighbor insertion order.
+Actual: Exactly the expected route and connection count.
+Result: PASS
+
+22. Unknown destination
+Directory: data
+Input: option 8, Library, Unknown Hall
+Expected: Unknown-building error; return to menu.
+Actual: "Unknown building: Unknown Hall"; returned to menu.
+Result: PASS
+EOF

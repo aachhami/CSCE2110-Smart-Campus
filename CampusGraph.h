@@ -128,41 +128,68 @@ public:
         std::cout << '\n' << '\n';
         std::cout << start << " to " << end << " number of connections: " << distance[last];
     }
+       // Report totals, degree ties, isolated buildings, and BFS components.
     void graphReport(bool degrees) const {
-        std::cout << "Buildings: " << buildings.size() << "\nConnections: " << edges << '\n';
-        if (buildings.empty()) std::cout << "No buildings.\n";
-        if (edges == 0) std::cout << "No connections.\n";
+        std::cout << "Buildings: " << buildings.size()
+                  << "\nConnections: " << edges << '\n';
+
         if (degrees) {
-            std::vector<const Building*> highestDegreeBuilding;
             std::size_t highestDegree = 0;
-            bool isolatedBuildingsFound = false;
-            for (const auto& b : buildings) {
-                const std::size_t degree = b.neighbors.size();
-                if (degree > highestDegree) {
-                    highestDegreeBuilding.clear();
-                    highestDegreeBuilding.push_back(&b);
-                    highestDegree = degree;
-                }
-                else if (degree == highestDegree) {
-                    highestDegreeBuilding.push_back(&b);
-                }
-                if (b.neighbors.empty()) {
-                    if (!isolatedBuildingsFound) {
-                        std::cout << "isolated buildings: ";
-                        isolatedBuildingsFound = true;
-                    }
-                    else {
-                        std::cout << ", ";
-                    }
-                    std::cout << b.name;
+            for (const auto& building : buildings) {
+                if (building.neighbors.size() > highestDegree) {
+                    highestDegree = building.neighbors.size();
                 }
             }
-            if (!highestDegreeBuilding.empty()) {
-                std::cout << '\n' << '\n' << "Highest degree ( " << highestDegree << " ): " << '\n';
-                for (const auto& b : highestDegreeBuilding) {
-                    std::cout << b->name << '\n';
+
+            std::cout << "Highest degree: ";
+            if (buildings.empty()) {
+                std::cout << "N/A\nHighest-degree buildings: None\n";
+            } else {
+                std::cout << highestDegree << "\nHighest-degree buildings:\n";
+                for (const auto& building : buildings) {
+                    if (building.neighbors.size() == highestDegree) {
+                        std::cout << building.name << '\n';
+                    }
+                }
+            }
+
+            std::cout << "Isolated buildings: ";
+            bool found = false;
+            for (const auto& building : buildings) {
+                if (building.neighbors.empty()) {
+                    if (found) std::cout << ", ";
+                    std::cout << building.name;
+                    found = true;
+                }
+            }
+            if (!found) std::cout << "None";
+            std::cout << '\n';
+        }
+
+        std::vector<bool> visited(buildings.size(), false);
+        std::size_t components = 0;
+
+        for (std::size_t start = 0; start < buildings.size(); ++start) {
+            if (visited[start]) continue;
+
+            ++components;
+            std::queue<std::size_t> pending;
+            visited[start] = true;
+            pending.push(start);
+
+            while (!pending.empty()) {
+                const auto current = pending.front();
+                pending.pop();
+
+                for (const auto neighbor : buildings[current].neighbors) {
+                    if (!visited[neighbor]) {
+                        visited[neighbor] = true;
+                        pending.push(neighbor);
+                    }
                 }
             }
         }
+
+        std::cout << "Connected components: " << components << '\n';
     }
 };

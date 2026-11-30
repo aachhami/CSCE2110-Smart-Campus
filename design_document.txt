@@ -1,32 +1,137 @@
-Milestone 1 design
+Milestone 2 Design
+Smart Campus Navigation and Facility Analytics System
 
-HashTable begins with 17 buckets. For each ASCII byte c in a trimmed,
-uppercase ID, update h = (31 * h + c) modulo 17, starting with h = 0.
-Each bucket is a dynamically growing vector of ID and record-index pairs.
-Separate chaining keeps insertions possible when every bucket is occupied.
-Capacity is a bucket count. The chains grow subject to available memory.
-Only a successful insertion into a previously nonempty bucket counts as one
-collision. Lookup and rejected duplicates add zero. IDs F001 and F014 both
-hash to bucket 11. In testdata/validation the next f001 is rejected, so the
-final diagnostic reports two entries and one collision. With chain length k,
-lookup examines at most k entries in the selected bucket.
+1. PROGRAM ORGANIZATION
+Main.cpp coordinates startup and menu operations. Input.h provides shared
+parsing and normalization. Facilities, HashTable, CampusGraph, and
+DepartmentTree implement separate modules in header files.
 
-Facilities stores accepted records in a separate vector in file order. Its
-hash index stores numeric positions that stay valid when that vector grows.
-IDs must be F and exactly three digits. Building references use the spelling
-of the accepted building. Categories keep their first accepted spelling.
+Files load in dependency order: buildings, connections, facilities,
+departments. All menu operations reuse the loaded structures. Interactive
+department additions stay in memory and do not modify input files.
 
-CampusGraph stores one adjacency list per building. This takes O(V + E)
-space and preserves both file orders without sorting. A connection appends
-one entry at each endpoint and increments the edge count once. BFS records
-distance before enqueueing each vertex and traverses its neighbors in order.
-After resolving the starting name, BFS takes O(V + E) worst-case time.
+2. CUSTOM HASH TABLE
+Facility IDs are trimmed and converted to uppercase before hashing.
+A valid ID consists of F followed by exactly three ASCII digits.
 
-DepartmentTree stores nodes by index. Each node owns its name, parent index,
-depth and insertion-ordered child indices. The first valid root has depth 0.
-An explicit stack performs preorder without relying on recursive call depth.
-Children enter that stack in reverse order so earlier siblings appear first.
+The table has 17 buckets. Starting with h = 0, each character c updates:
+    h = (31 * h + c) modulo 17
 
-Input reads complete lines and rejects records before modules use their fields.
-Main.cpp loads dependencies in order and passes the same graph to facilities,
-graph displays and BFS. The menu parses a complete line for each choice.
+Separate chaining stores a dynamically growing vector of ID and record-index
+pairs in each bucket. This strategy handles collisions without probing or
+a full-table failure when all buckets are occupied. Bucket capacity is 17;
+the number of entries is not limited to 17. Storage grows subject to memory.
+
+A collision is counted once when a successful insertion enters a bucket
+that already contains an entry. Rejected duplicates and lookups do not
+increase the count. Case-insensitive duplicates retain the first record.
+
+F001 and F014 both hash to bucket 11. The validation data accepts these IDs
+and rejects a duplicate f001, producing two entries and one collision.
+
+ID lookup searches only the selected bucket. With k entries in that bucket,
+lookup takes O(k) time. No standard map or standard hash function is used.
+
+3. FACILITIES
+Accepted facility records are stored in a vector in file order. The hash
+table stores numeric record indices, which remain valid when the vector
+reallocates. Building names use their accepted graph spelling. Categories
+use the first accepted spelling for each case-insensitive category.
+
+Name and category searches compare complete normalized strings, scan the
+records in file order, and print all matches with a count. Internal spaces
+remain significant. Each search takes O(F) time for F facilities, apart
+from string-processing costs.
+
+The category report counts records for each accepted category and prints:
+    percentage = 100.0 * category count / total facilities
+Percentages use one decimal place. Empty data reports zero facilities and
+avoids division by zero. With C categories, reporting takes O(C * F) time,
+apart from string-processing costs.
+
+4. CAMPUS GRAPH
+The graph uses a dynamic adjacency list: each building stores its name and
+a vector of neighbor indices. This representation uses O(V + E) space and
+fits a sparse campus graph while preserving insertion order.
+
+Each undirected connection adds an adjacency entry at both endpoints.
+The edge count increases once. Self-connections, unknown endpoints, and
+duplicate connections, including reversed duplicates, are rejected.
+
+Building lookup ignores case and outer whitespace and scans the building
+vector. Buildings and neighbors are never sorted.
+
+5. BFS REACHABILITY AND SHORTEST PATH
+BFS uses a queue and marks vertices when they are enqueued. This prevents
+repeated enqueueing and gives shortest distances in an unweighted graph.
+
+Reachability prints visit order and distances, including the start at
+distance zero. The reachable count includes the start.
+
+Shortest-path BFS also records each vertex's predecessor when discovered.
+Following predecessor indices backward from the destination reconstructs
+the route; printing in reverse produces the start-to-destination path.
+Equal-length routes are resolved by neighbor insertion order.
+
+Unknown endpoints produce errors. An unreachable destination reports no
+path. A start equal to the destination produces one building and zero
+connections. BFS takes O(V + E) time and O(V) auxiliary space.
+
+6. GRAPH CONNECTIVITY REPORT
+The report prints building and edge totals, every building tied for the
+highest degree, isolated buildings, and the number of connected components.
+Building names are reported in insertion order.
+
+A shared visited vector is used across successive BFS runs. Each unvisited
+starting vertex begins a new component. An isolated building counts as one
+component. An empty graph has zero components.
+
+An empty graph reports highest degree N/A and no highest-degree buildings.
+The isolated-building list prints None when empty.
+The complete report takes O(V + E) time and O(V) auxiliary space.
+
+7. DEPARTMENT TREE
+The general tree stores nodes by index. Each node has a name, parent index,
+depth, and an insertion-ordered vector of child indices. There is no fixed
+limit on the number of children.
+
+The first accepted node is the root at depth zero and requires parent NONE.
+Later additions require an existing parent. Duplicate names are rejected
+case-insensitively. Interactive creation of the first root skips the parent
+prompt. Search reports the name, parent, direct child count, and depth.
+
+Preorder uses an explicit stack. Children are pushed in reverse order so
+the earliest child is visited first. The hierarchy display uses preorder
+with four spaces of indentation per depth level.
+
+Postorder uses stack frames holding a node index and its next child index.
+Each node is printed after all its children, preserving sibling order.
+
+Level-order uses a queue to visit nodes one level at a time, enqueueing
+children in insertion order.
+
+Statistics count all nodes and leaves. A leaf has no children. Height is
+the maximum depth measured in edges. An empty tree reports 0 nodes,
+0 leaves, and height N/A; a root-only tree reports 1 node, 1 leaf, height 0.
+
+Traversals and statistics take O(D) time for D departments, excluding output
+formatting. Traversal auxiliary storage is at most O(D). Name lookup scans
+the nodes.
+
+8. INPUT AND VALIDATION
+Input.h reads complete lines, trims surrounding whitespace, handles Windows
+line endings, and skips blank lines and full-line comments. It checks field
+counts and empty required fields before calling module validation.
+
+Rejected records identify the filename, physical line number, and reason.
+Each file produces accepted and rejected totals. Missing files are reported
+without terminating the program.
+
+The menu parses a complete line and rejects malformed or out-of-range
+choices. Names are read with getline so spaces are supported. Blank names
+are rejected. Options 18 and 0 exit; end-of-input also ends the menu loop.
+
+9. TEST EVIDENCE
+test_results.txt records inputs, expected outcomes, actual outcomes, and
+results. Separate test directories preserve the default data.
+Milestone 2 verification on UNT CELL is pending.
