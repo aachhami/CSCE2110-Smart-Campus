@@ -128,4 +128,41 @@ public:
         std::cout << '\n' << '\n';
         std::cout << start << " to " << end << " number of connections: " << distance[last];
     }
+    void graphReport(bool degrees) const {
+        std::cout << "Buildings: " << buildings.size() << "\nConnections: " << edges << '\n';
+        if (buildings.empty()) std::cout << "No buildings.\n";
+        if (edges == 0) std::cout << "No connections.\n";
+        if (degrees) {
+            std::vector<const Building*> highestDegreeBuilding;
+            std::size_t highestDegree = 0;
+            bool isolatedBuildingsFound = false;
+            for (const auto& b : buildings) {
+                const std::size_t degree = b.neighbors.size();
+                if (degree > highestDegree) {
+                    highestDegreeBuilding.clear();
+                    highestDegreeBuilding.push_back(&b);
+                    highestDegree = degree;
+                }
+                else if (degree == highestDegree) {
+                    highestDegreeBuilding.push_back(&b);
+                }
+                if (b.neighbors.empty()) {
+                    if (!isolatedBuildingsFound) {
+                        std::cout << "isolated buildings: ";
+                        isolatedBuildingsFound = true;
+                    }
+                    else {
+                        std::cout << ", ";
+                    }
+                    std::cout << b.name;
+                }
+            }
+            if (!highestDegreeBuilding.empty()) {
+                std::cout << '\n' << '\n' << "Highest degree ( " << highestDegree << " ): " << '\n';
+                for (const auto& b : highestDegreeBuilding) {
+                    std::cout << b->name << '\n';
+                }
+            }
+        }
+    }
 };
